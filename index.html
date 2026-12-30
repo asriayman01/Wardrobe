@@ -62,6 +62,10 @@ main{max-width:720px;margin:0 auto;padding:var(--s6) var(--s4) 120px}
 .btn.mark{flex:none;margin-left:var(--s2)}
 .btn.mark.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .btn:disabled{cursor:default;opacity:.85}
+/* Bouton Composer : terracotta doux, plus chaleureux qu'un bloc uni */
+#btn-gen{background:linear-gradient(135deg,#D19478 0%,#B0734F 100%);border-color:transparent;color:#FFFBF5;box-shadow:0 4px 14px rgba(154,90,50,.25)}
+@media (prefers-color-scheme:dark){#btn-gen{background:linear-gradient(135deg,#E0A989 0%,#C98760 100%);color:#17120E}}
+:root[data-theme="dark"] #btn-gen{background:linear-gradient(135deg,#E0A989 0%,#C98760 100%);color:#17120E}
 .actions{display:flex;gap:var(--s3);margin-top:var(--s4)}
 .actions .btn{flex:1}
 .stack{display:grid;gap:var(--s2);margin-top:var(--s3)}
