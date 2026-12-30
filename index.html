@@ -247,9 +247,9 @@ select{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
       <div class="field" style="margin-bottom:0">
         <span class="zlabel" data-i18n="met_label">Météo</span>
         <div class="chips" style="margin-top:var(--s2)">
-          <label class="chip"><input type="radio" name="met" value="Chaud"><span data-i18n="m_hot">Chaud</span></label>
-          <label class="chip"><input type="radio" name="met" value="Doux" checked><span data-i18n="m_mild">Doux</span></label>
-          <label class="chip"><input type="radio" name="met" value="Froid"><span data-i18n="m_cold">Froid</span></label>
+          <label class="chip"><input type="radio" name="met" value="tres_froid"><span data-i18n="m_vcold">Très froid</span></label>
+          <label class="chip"><input type="radio" name="met" value="froid" checked><span data-i18n="m_cold">Froid</span></label>
+          <label class="chip"><input type="radio" name="met" value="chaud"><span data-i18n="m_hot">Chaud</span></label>
         </div>
       </div>
       <div class="actions"><button class="btn primary block" id="btn-gen" data-i18n="compose">Composer</button></div>
@@ -349,7 +349,16 @@ select{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
     </div>
 
     <div class="field">
-      <label class="zlabel" for="name" data-i18n="step_name">4 · Nom (facultatif)</label>
+      <span class="zlabel" data-i18n="step_temp">4 · Température</span>
+      <div class="chips" style="margin-top:var(--s2)">
+        <label class="chip"><input type="radio" name="itemmet" value="tres_froid"><span data-i18n="m_vcold">Très froid</span></label>
+        <label class="chip"><input type="radio" name="itemmet" value="froid" checked><span data-i18n="m_cold">Froid</span></label>
+        <label class="chip"><input type="radio" name="itemmet" value="chaud"><span data-i18n="m_hot">Chaud</span></label>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="zlabel" for="name" data-i18n="step_name">5 · Nom (facultatif)</label>
       <input type="text" id="name" data-i18n-ph="name_ph" placeholder="ex. T-shirt blanc" style="margin-top:var(--s2)">
     </div>
 
@@ -411,7 +420,7 @@ const DICT = {
     mark:'Marquer porté', marked:'Porté', mark_today:'Marquer comme porté aujourd’hui',
     pick_hint:'Choisis une occasion et une météo. Ta tenue apparaît ici.',
     o_casual:'Casual', o_work:'Travail', o_out:'Sortie', o_sport:'Sport',
-    m_hot:'Chaud', m_mild:'Doux', m_cold:'Froid',
+    m_hot:'Chaud', m_mild:'Doux', m_cold:'Froid', m_vcold:'Très froid',
     all:'Tout', ward_empty_h:'Ta penderie commence ici.', ward_empty_p:'Ajoute une pièce à la fois. Une photo suffit.', add_piece:'Ajouter une pièce',
     z_torse:'Torse', z_veste:'Vestes', z_jambes:'Jambes', z_pieds:'Pieds', z_taille:'Taille', z_tete:'Tête', z_cou:'Cou', z_mains:'Mains', z_accessoire:'Accessoires',
     zc_torse:'Torse', zc_veste:'Veste', zc_jambes:'Jambes', zc_pieds:'Pieds', zc_taille:'Taille', zc_tete:'Tête', zc_cou:'Cou', zc_mains:'Mains',
@@ -420,7 +429,7 @@ const DICT = {
     missing:'Il manque {list} dans la penderie.',
     add_title:'Nouvelle pièce', add_intro:"Ajoute la photo, puis indique la partie du corps qu'elle couvre.",
     step_photos:'1 · Photos', choose_photos:'Choisir des photos', choose_sub:"Une ou plusieurs, depuis la galerie ou l'appareil",
-    step_zone:'2 · Partie du corps', step_style:'3 · Style', step_name:'4 · Nom (facultatif)', name_ph:'ex. T-shirt blanc',
+    step_zone:'2 · Partie du corps', step_style:'3 · Style', step_temp:'4 · Température', step_name:'5 · Nom (facultatif)', name_ph:'ex. T-shirt blanc',
     pick_one:'Choisis au moins une photo.', bad_photo:'Cette photo ne s’ouvre pas. Essaie un autre fichier.',
     photos_chosen_1:'{n} photo choisie', photos_chosen_n:'{n} photos choisies',
     piece_1:'{n} pièce', piece_n:'{n} pièces',
@@ -459,7 +468,7 @@ const DICT = {
     mark:'Mark worn', marked:'Worn', mark_today:'Mark as worn today',
     pick_hint:'Pick an occasion and a weather. Your outfit appears here.',
     o_casual:'Casual', o_work:'Work', o_out:'Going out', o_sport:'Sport',
-    m_hot:'Warm', m_mild:'Mild', m_cold:'Cold',
+    m_hot:'Warm', m_mild:'Mild', m_cold:'Cold', m_vcold:'Very cold',
     all:'All', ward_empty_h:'Your wardrobe starts here.', ward_empty_p:'Add one piece at a time. One photo is enough.', add_piece:'Add a piece',
     z_torse:'Torso', z_veste:'Jackets', z_jambes:'Legs', z_pieds:'Feet', z_taille:'Waist', z_tete:'Head', z_cou:'Neck', z_mains:'Hands', z_accessoire:'Accessories',
     zc_torse:'Torso', zc_veste:'Jacket', zc_jambes:'Legs', zc_pieds:'Feet', zc_taille:'Waist', zc_tete:'Head', zc_cou:'Neck', zc_mains:'Hands',
@@ -468,7 +477,7 @@ const DICT = {
     missing:'Missing {list} in your wardrobe.',
     add_title:'New piece', add_intro:'Add the photo, then choose the body part it covers.',
     step_photos:'1 · Photos', choose_photos:'Choose photos', choose_sub:'One or more, from gallery or camera',
-    step_zone:'2 · Body part', step_style:'3 · Style', step_name:'4 · Name (optional)', name_ph:'e.g. White t-shirt',
+    step_zone:'2 · Body part', step_style:'3 · Style', step_temp:'4 · Temperature', step_name:'5 · Name (optional)', name_ph:'e.g. White t-shirt',
     pick_one:'Choose at least one photo.', bad_photo:'This photo won’t open. Try another file.',
     photos_chosen_1:'{n} photo selected', photos_chosen_n:'{n} photos selected',
     piece_1:'{n} piece', piece_n:'{n} pieces',
@@ -509,7 +518,15 @@ function loc(){ return LANG === 'en' ? 'en-GB' : 'fr-FR'; }
 const ZONE_KEY = {torse:'z_torse', veste:'z_veste', jambes:'z_jambes', pieds:'z_pieds', taille:'z_taille', tete:'z_tete', cou:'z_cou', mains:'z_mains', accessoire:'z_accessoire'};
 const STYLE_KEY = {'Décontracté':'s_casual', 'Habillé':'s_smart', 'Sport':'s_sport'};
 const OCC_KEY = {Casual:'o_casual', Travail:'o_work', Sortie:'o_out', Sport:'o_sport'};
-const MET_KEY = {Chaud:'m_hot', Doux:'m_mild', Froid:'m_cold', chaud:'m_hot', doux:'m_mild', froid:'m_cold'};
+const MET_KEY = {tres_froid:'m_vcold', froid:'m_cold', chaud:'m_hot'};
+const MET_RANK = {tres_froid:0, froid:1, chaud:2};
+// Ramène n'importe quelle ancienne valeur (Doux, Froid, Chaud…) à l'une des trois températures
+function normMet(k){
+  const s = String(k || '').toLowerCase().replace(/\s|_/g, '');
+  if (s.startsWith('tr') && s.includes('froid')) return 'tres_froid';
+  if (s.startsWith('chaud')) return 'chaud';
+  return 'froid';
+}
 const CAT_KEY = {haut:'c_top', bas:'c_bottom', chaussures:'c_shoes'};
 
 /* ---------- Données ---------- */
@@ -526,12 +543,12 @@ function zoneToCat(z){
   if (z === 'pieds') return 'chaussures';
   return 'accessoire';
 }
-let items = load('tdj_items', []);
+let items = load('tdj_items', []).map(i => ({...i, meteo: normMet(i.meteo)}));
 let hist = load('tdj_hist', []);
 let plan = load('tdj_plan', {});
 let current = null;
 let filter = 'all';
-let genMet = 'Doux';
+let genMet = 'froid';
 const DUP_KEY = 'tdj_dup_ok';
 
 function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -558,8 +575,8 @@ function applyLang(){
   $('avatar').setAttribute('aria-label', t('avatar_label'));
   $('avatar').title = t('avatar_label');
   const met = $('met-sel');
-  const cur = met.value || 'doux';
-  met.innerHTML = ['chaud','doux','froid'].map(v => `<option value="${v}">${t(MET_KEY[v])}</option>`).join('');
+  const cur = met.value || 'froid';
+  met.innerHTML = ['tres_froid','froid','chaud'].map(v => `<option value="${v}">${t(MET_KEY[v])}</option>`).join('');
   met.value = cur;
   renderOutfit(); renderCloset(); renderPlan(); renderHist();
   DDS.forEach(f => f());
@@ -595,6 +612,7 @@ function openSheet(){
   $('name').value = '';
   document.querySelector('input[name=zone][value=torse]').checked = true;
   document.querySelector('input[name=style][value="Décontracté"]').checked = true;
+  document.querySelector('input[name=itemmet][value="froid"]').checked = true;
   $('btn-add').disabled = false; $('btn-add').textContent = t('add');
   $('sheet').hidden = false;
 }
@@ -642,7 +660,7 @@ $('btn-add').onclick = async () => {
       const count = items.filter(i => zoneOf(i) === zone).length + 1;
       const n = base || (t(ZONE_KEY[zone]) + ' ' + count);
       const name = base && files.length > 1 ? base + ' ' + (added + 1) : n;
-      items.push({id: uid(), cat, zone, style, name, img, porte: 0});
+      items.push({id: uid(), cat, zone, style, name, img, porte: 0, meteo: normMet(document.querySelector('input[name=itemmet]:checked').value)});
       added++;
     } catch (e) { failed++; }
   }
@@ -702,7 +720,7 @@ function openStyleMenu(id){
   if (!it) return;
   styleTarget = id;
   $('st-sel').innerHTML = STYLES.map(s => `<option value="${s}"${s === it.style ? ' selected' : ''}>${t(STYLE_KEY[s])}</option>`).join('');
-  $('met-sel').value = it.meteo || 'doux';
+  $('met-sel').value = normMet(it.meteo);
   $('actionopts').innerHTML = `
     <div class="rename"><input type="text" id="rename-in" value="${esc(it.name)}" aria-label="${esc(t('piece_name'))}"><button class="btn primary" data-act="rename">${t('save')}</button></div>
     <button class="sopt" data-act="wear">${t('mark_today')}</button>
@@ -759,7 +777,7 @@ $('met-sel').onchange = () => {
   if (!it) return;
   it.meteo = $('met-sel').value;
   store('tdj_items', items); renderCloset();
-  toast(t('weather_set', {v: t(MET_KEY[it.meteo])}));
+  toast(t('weather_set', {v: t(MET_KEY[normMet(it.meteo)])}));
 };
 
 /* ---------- Penderie ---------- */
@@ -837,7 +855,7 @@ function openDetail(id){
     <div><span class="zlabel">${t('d_worn')}</span><span class="dcount">${n}</span><span class="none">${t(n > 1 ? 'd_time_n' : 'd_time_1')}</span></div>
     <div><span class="zlabel">${t('d_style')}</span><b>${t(STYLE_KEY[it.style] || 's_casual')}</b></div>
     <div><span class="zlabel">${t('d_body')}</span><b>${t(ZONE_KEY[zoneOf(it)])}</b></div>
-    <div><span class="zlabel">${t('d_weather')}</span><b>${t(MET_KEY[it.meteo || 'doux'])}</b></div>
+    <div><span class="zlabel">${t('d_weather')}</span><b>${t(MET_KEY[normMet(it.meteo)])}</b></div>
     ${it.lavage ? `<div style="grid-column:1/-1"><span class="zlabel">${t('d_state')}</span><b>${t('d_laundry')}</b></div>` : ''}`;
   $('sdetail').hidden = false;
 }
@@ -849,7 +867,7 @@ $('dt-gear').onclick = () => { const id = detailId; closeDetail(); if (id) openS
 /* ---------- Génération ---------- */
 function candidates(cat, occ){
   let l = items.filter(i => i.cat === cat && !i.lavage);
-  const fitsMet = i => { const m = i.meteo || 'doux'; return genMet === 'Chaud' ? m !== 'froid' : genMet === 'Froid' ? m !== 'chaud' : true; };
+  const fitsMet = i => Math.abs(MET_RANK[normMet(i.meteo)] - MET_RANK[genMet]) <= 1;
   if (l.some(fitsMet)) l = l.filter(fitsMet);
   const pref = {Travail:['Habillé','Décontracté'], Sortie:['Habillé','Décontracté'], Sport:['Sport']}[occ];
   if (pref) { const f = l.filter(i => pref.includes(i.style)); if (f.length) l = f; }
@@ -868,7 +886,8 @@ function generate(){
     const p = {};
     req.forEach(c => p[c] = pick(candidates(c, occ)));
     const vest = candidates('veste', occ);
-    if (vest.length && (met === 'Froid' || (met === 'Doux' && Math.random() < 0.4))) p.veste = pick(vest);
+    const vp = met === 'tres_froid' ? 1 : met === 'froid' ? 0.6 : 0.1;
+    if (vest.length && Math.random() < vp) p.veste = pick(vest);
     const acc = candidates('accessoire', occ);
     if (acc.length && Math.random() < 0.5) p.accessoire = pick(acc);
     key = Object.values(p).map(i => i.id).sort().join('|');
@@ -985,7 +1004,7 @@ function renderHist(){
         const th = ORDER.filter(c => h.ids[c]).map(c => { const i = items.find(x => x.id === h.ids[c]); return i ? `<figure class="hp" style="margin:0"><img src="${i.img}" alt=""><figcaption>${esc(i.name)}</figcaption></figure>` : `<figure class="hp" style="margin:0"><div class="ghost">${t('piece_gone')}</div></figure>`; }).join('');
         const sm = ORDER.filter(c => h.ids[c]).map(c => { const i = items.find(x => x.id === h.ids[c]); return i ? `<img src="${i.img}" alt="">` : ''; }).join('');
         const date = new Date(h.date).toLocaleString(loc(), {dateStyle:'medium', timeStyle:'short'});
-        const occ = t(OCC_KEY[h.occ] || 'o_casual'), met = t(MET_KEY[h.met] || 'm_mild');
+        const occ = t(OCC_KEY[h.occ] || 'o_casual'), met = t(MET_KEY[normMet(h.met)]);
         return `<div class="entry"><button class="hsum" data-hopen="${h.date}"><p class="meta">${date} · ${esc(occ)} · ${esc(met)}</p><span class="thumbs">${sm}</span></button><div class="hdetail" hidden><div class="hpieces">${th}</div><div class="hfoot"><button class="btn small" data-hdel="${h.date}">${t('delete')}</button></div></div></div>`;
       }).join('')
     : `<div class="empty"><p>${t('journal_empty')}</p></div>`;
@@ -1032,7 +1051,7 @@ $('impfile').onchange = async () => {
   if (!data || data.app !== 'tenue-du-jour' || !Array.isArray(data.items)) return banner(t('bad_file'));
   const valid = data.items.filter(i => i && typeof i.id === 'string' && typeof i.name === 'string' && typeof i.img === 'string' && i.img.startsWith('data:image/') && CATS_OK.includes(i.cat));
   const known = new Set(items.map(i => i.id));
-  const added = valid.filter(i => !known.has(i.id)).map(i => ({...i, porte: +i.porte || 0}));
+  const added = valid.filter(i => !known.has(i.id)).map(i => ({...i, porte: +i.porte || 0, meteo: normMet(i.meteo)}));
   items = items.concat(added);
   const dates = new Set(hist.map(h => h.date));
   const newHist = (Array.isArray(data.hist) ? data.hist : []).filter(h => h && typeof h.date === 'string' && h.ids && !dates.has(h.date));
