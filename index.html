@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tenue du jour</title>
+<title>Wardrobe</title>
 <meta name="theme-color" content="#17120E">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -220,7 +220,7 @@ select{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 <body>
 <header class="top">
   <p class="eyebrow" id="date"></p>
-  <h1 data-i18n="app">Tenue du jour</h1>
+  <h1 data-i18n="app">Wardrobe</h1>
   <nav class="tabs" aria-label="Sections">
     <button class="on" data-view="today" data-i18n="tab_today">Aujourd'hui</button>
     <button data-view="wardrobe" data-i18n="tab_wardrobe">Penderie</button>
@@ -402,7 +402,7 @@ const store = (k, v) => {
 /* ---------- Traductions ---------- */
 const DICT = {
   fr: {
-    app:'Tenue du jour', tab_today:"Aujourd'hui", tab_wardrobe:'Penderie', tab_plan:'Planifier', tab_hist:'Journal',
+    app:'Wardrobe', tab_today:"Aujourd'hui", tab_wardrobe:'Penderie', tab_plan:'Planifier', tab_hist:'Journal',
     close:'Fermer', save:'Enregistrer', cancel:'Annuler', add:'Ajouter', adding:'Ajout…', delete:'Supprimer', confirm:'Confirmer', remove:'Retirer',
     settings:'Paramètres', language:'Langue', backup:'Sauvegarde',
     backup_text:"Exporte tes pièces avec leurs photos, tes tenues et ton planning. Importe ce fichier sur un autre appareil.",
@@ -442,7 +442,7 @@ const DICT = {
     dup_text:'L’app ne supprime rien sans ton accord. Garde la pièce qui compte : les autres y sont fusionnées, avec leur compteur de ports.',
     dup_photo:'Même photo', dup_name:'Même nom et même partie, photos différentes',
     keep_this:'Garder celle-ci', dup_two:'Ce sont deux pièces différentes', dup_merged:'Doublon fusionné.',
-    bad_file:'Ce fichier n’est pas une sauvegarde de Tenue du jour.',
+    bad_file:'Ce fichier n’est pas une sauvegarde de Wardrobe.',
     export_na:'L’export n’est pas disponible dans cette vue. Ouvre l’artifact dans ton navigateur.',
     export_cancel:'Export annulé.', export_fail:'Export impossible ici.', backup_ready:'Sauvegarde prête.',
     imported_1:'{n} pièce importée', imported_n:'{n} pièces importées',
@@ -450,7 +450,7 @@ const DICT = {
     avatar_label:'Choisir mon icône', icon_updated:'Icône mise à jour.', have_day:'Bonne journée.'
   },
   en: {
-    app:'Outfit of the day', tab_today:'Today', tab_wardrobe:'Wardrobe', tab_plan:'Plan', tab_hist:'Journal',
+    app:'Wardrobe', tab_today:'Today', tab_wardrobe:'Wardrobe', tab_plan:'Plan', tab_hist:'Journal',
     close:'Close', save:'Save', cancel:'Cancel', add:'Add', adding:'Adding…', delete:'Delete', confirm:'Confirm', remove:'Remove',
     settings:'Settings', language:'Language', backup:'Backup',
     backup_text:'Export your pieces with their photos, your outfits and your plan. Import this file on another device.',
@@ -490,7 +490,7 @@ const DICT = {
     dup_text:'The app deletes nothing without your say-so. Keep the piece you want: the others are merged into it, with their wear counts.',
     dup_photo:'Same photo', dup_name:'Same name and body part, different photos',
     keep_this:'Keep this one', dup_two:'These are two different pieces', dup_merged:'Duplicate merged.',
-    bad_file:'This file is not a Tenue du jour backup.',
+    bad_file:'This file is not a Wardrobe backup.',
     export_na:'Export is not available in this view. Open the artifact in your browser.',
     export_cancel:'Export cancelled.', export_fail:'Export not possible here.', backup_ready:'Backup ready.',
     imported_1:'{n} piece imported', imported_n:'{n} pieces imported',

@@ -1,6 +1,6 @@
 {
-  "name": "Tenue du jour",
-  "short_name": "Tenue",
+  "name": "Wardrobe",
+  "short_name": "Wardrobe",
   "description": "Ta penderie : compose une tenue selon l'occasion et la météo, planifie la semaine, suis les ports.",
   "start_url": "./index.html",
   "scope": "./",
