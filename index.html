@@ -328,14 +328,14 @@ select{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
     <div class="field">
       <span class="zlabel" data-i18n="step_zone">2 · Partie du corps</span>
       <div class="chips" style="margin-top:var(--s2)">
-        <label class="chip"><input type="radio" name="zone" value="torse" checked><span data-i18n="zc_torse">Torse</span></label>
-        <label class="chip"><input type="radio" name="zone" value="veste"><span data-i18n="zc_veste">Veste</span></label>
-        <label class="chip"><input type="radio" name="zone" value="jambes"><span data-i18n="zc_jambes">Jambes</span></label>
-        <label class="chip"><input type="radio" name="zone" value="pieds"><span data-i18n="zc_pieds">Pieds</span></label>
-        <label class="chip"><input type="radio" name="zone" value="taille"><span data-i18n="zc_taille">Taille</span></label>
         <label class="chip"><input type="radio" name="zone" value="tete"><span data-i18n="zc_tete">Tête</span></label>
         <label class="chip"><input type="radio" name="zone" value="cou"><span data-i18n="zc_cou">Cou</span></label>
+        <label class="chip"><input type="radio" name="zone" value="torse" checked><span data-i18n="zc_torse">Torse</span></label>
+        <label class="chip"><input type="radio" name="zone" value="veste"><span data-i18n="zc_veste">Veste</span></label>
+        <label class="chip"><input type="radio" name="zone" value="taille"><span data-i18n="zc_taille">Taille</span></label>
         <label class="chip"><input type="radio" name="zone" value="mains"><span data-i18n="zc_mains">Mains</span></label>
+        <label class="chip"><input type="radio" name="zone" value="jambes"><span data-i18n="zc_jambes">Jambes</span></label>
+        <label class="chip"><input type="radio" name="zone" value="pieds"><span data-i18n="zc_pieds">Pieds</span></label>
       </div>
     </div>
 
@@ -422,8 +422,8 @@ const DICT = {
     o_casual:'Casual', o_work:'Travail', o_out:'Sortie', o_sport:'Sport',
     m_hot:'Chaud', m_mild:'Doux', m_cold:'Froid', m_vcold:'Très froid',
     all:'Tout', ward_empty_h:'Ta penderie commence ici.', ward_empty_p:'Ajoute une pièce à la fois. Une photo suffit.', add_piece:'Ajouter une pièce',
-    z_torse:'Torse', z_veste:'Vestes', z_jambes:'Jambes', z_pieds:'Pieds', z_taille:'Taille', z_tete:'Tête', z_cou:'Cou', z_mains:'Mains', z_accessoire:'Accessoires',
-    zc_torse:'Torse', zc_veste:'Veste', zc_jambes:'Jambes', zc_pieds:'Pieds', zc_taille:'Taille', zc_tete:'Tête', zc_cou:'Cou', zc_mains:'Mains',
+    z_torse:'Torse', z_veste:'Vestes', z_jambes:'Jambes', z_pieds:'Pieds', z_taille:'Ceintures', z_tete:'Chapeaux', z_cou:'Cou', z_mains:'Mains', z_accessoire:'Accessoires',
+    zc_torse:'Torse', zc_veste:'Veste', zc_jambes:'Jambes', zc_pieds:'Pieds', zc_taille:'Ceinture', zc_tete:'Chapeau', zc_cou:'Cou', zc_mains:'Mains',
     c_top:'haut', c_bottom:'bas', c_shoes:'chaussures',
     s_casual:'Décontracté', s_smart:'Habillé', s_sport:'Sport',
     missing:'Il manque {list} dans la penderie.',
@@ -470,8 +470,8 @@ const DICT = {
     o_casual:'Casual', o_work:'Work', o_out:'Going out', o_sport:'Sport',
     m_hot:'Warm', m_mild:'Mild', m_cold:'Cold', m_vcold:'Very cold',
     all:'All', ward_empty_h:'Your wardrobe starts here.', ward_empty_p:'Add one piece at a time. One photo is enough.', add_piece:'Add a piece',
-    z_torse:'Torso', z_veste:'Jackets', z_jambes:'Legs', z_pieds:'Feet', z_taille:'Waist', z_tete:'Head', z_cou:'Neck', z_mains:'Hands', z_accessoire:'Accessories',
-    zc_torse:'Torso', zc_veste:'Jacket', zc_jambes:'Legs', zc_pieds:'Feet', zc_taille:'Waist', zc_tete:'Head', zc_cou:'Neck', zc_mains:'Hands',
+    z_torse:'Torso', z_veste:'Jackets', z_jambes:'Legs', z_pieds:'Feet', z_taille:'Belts', z_tete:'Hats', z_cou:'Neck', z_mains:'Hands', z_accessoire:'Accessories',
+    zc_torse:'Torso', zc_veste:'Jacket', zc_jambes:'Legs', zc_pieds:'Feet', zc_taille:'Belt', zc_tete:'Hat', zc_cou:'Neck', zc_mains:'Hands',
     c_top:'top', c_bottom:'bottom', c_shoes:'shoes',
     s_casual:'Casual', s_smart:'Smart', s_sport:'Sport',
     missing:'Missing {list} in your wardrobe.',
@@ -531,9 +531,9 @@ const CAT_KEY = {haut:'c_top', bas:'c_bottom', chaussures:'c_shoes'};
 
 /* ---------- Données ---------- */
 const CATS_OK = ['haut','bas','chaussures','veste','accessoire'];
-const ZONE_ORDER = ['tete','cou','torse','veste','mains','taille','jambes','pieds','accessoire'];
+const ZONE_ORDER = ['tete','cou','torse','veste','taille','mains','jambes','pieds','accessoire'];
 const CAT_ZONE = {haut:'torse', veste:'veste', bas:'jambes', chaussures:'pieds', accessoire:'accessoire'};
-const ORDER = ['veste','haut','bas','chaussures','accessoire'];
+const ORDER = ['haut','veste','bas','chaussures','accessoire'];
 const STYLES = ['Décontracté', 'Habillé', 'Sport'];
 const zoneOf = i => i.zone || CAT_ZONE[i.cat] || 'accessoire';
 function zoneToCat(z){
