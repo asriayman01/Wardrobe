@@ -148,7 +148,9 @@ select{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .day .btn{margin-left:auto}
 
 /* Journal */
-.entry{padding:var(--s4) 0;border-bottom:1px solid var(--line)}
+.entry{padding:var(--s4) 0;border-bottom:1px solid var(--line);position:relative}
+.hx{position:absolute;top:var(--s4);right:0;z-index:1;border:1px solid var(--line);background:var(--surface);color:var(--ink2);border-radius:999px;padding:4px 12px;font:inherit;font-size:13px;cursor:pointer}
+.hx.armed{background:var(--danger);color:#fff;border-color:var(--danger)}
 .hsum{all:unset;display:block;width:100%;box-sizing:border-box;cursor:pointer}
 .hsum:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
 .hsum .meta{font-size:14px;color:var(--ink2);margin-bottom:var(--s2)}
@@ -1122,7 +1124,7 @@ function renderHist(){
         const sm = ORDER.filter(c => h.ids[c]).map(c => { const i = items.find(x => x.id === h.ids[c]); return i ? `<img src="${i.img}" alt="">` : ''; }).join('');
         const date = new Date(h.date).toLocaleString(loc(), {dateStyle:'medium', timeStyle:'short'});
         const occ = t(OCC_KEY[h.occ] || 'o_casual'), met = t(MET_KEY[normMet(h.met)]);
-        return `<div class="entry"><button class="hsum" data-hopen="${h.date}"><p class="meta">${date} · ${esc(occ)} · ${esc(met)}</p><span class="thumbs">${sm}</span></button><div class="hdetail" hidden><div class="hpieces">${th}</div><div class="hfoot"><button class="btn small" data-hdel="${h.date}">${t('delete')}</button></div></div></div>`;
+        return `<div class="entry"><button class="hx${histArmed === h.date ? ' armed' : ''}" data-hdel="${h.date}" aria-label="${t('delete')}">${histArmed === h.date ? t('confirm') : '✕ ' + t('delete')}</button><button class="hsum" data-hopen="${h.date}"><p class="meta">${date} · ${esc(occ)} · ${esc(met)}</p><span class="thumbs">${sm}</span></button><div class="hdetail" hidden><div class="hpieces">${th}</div><div class="hfoot"><button class="btn small" data-hdel="${h.date}">${t('delete')}</button></div></div></div>`;
       }).join('')
     : `<div class="empty"><p>${t('journal_empty')}</p></div>`;
   renderDups();
@@ -1151,7 +1153,7 @@ $('histlist').onclick = e => {
   }
   const b = e.target.closest('button[data-hdel]');
   if (!b) return;
-  if (histArmed !== b.dataset.hdel) { histArmed = b.dataset.hdel; b.textContent = t('confirm'); return; }
+  if (histArmed !== b.dataset.hdel) { histArmed = b.dataset.hdel; renderHist(); return; }
   hist = hist.filter(h => h.date !== b.dataset.hdel);
   store('tdj_hist', hist);
   histArmed = null;
