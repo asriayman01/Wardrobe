@@ -401,6 +401,17 @@ select{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
   </div>
 </div>
 
+<!-- Actions sur une pièce de la tenue (appui long) -->
+<div class="scrim" id="sact" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="act-t">
+    <div class="sheet-h">
+      <h2 id="act-t"></h2>
+      <button class="x" id="act-x" data-i18n-aria="close" aria-label="Fermer">×</button>
+    </div>
+    <div id="act-opts"></div>
+  </div>
+</div>
+
 <!-- Remplacer une pièce de la tenue -->
 <div class="scrim" id="spick" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pick-t">
@@ -648,7 +659,7 @@ $('fab').onclick = openSheet;
 $('close').onclick = closeSheet;
 $('cancel').onclick = closeSheet;
 $('sheet').onclick = e => { if (e.target === $('sheet')) closeSheet(); };
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeSheet(); closeStyleMenu(); closeDetail(); closeSettings(); closePicker(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeSheet(); closeStyleMenu(); closeDetail(); closeSettings(); closePicker(); closeAct(); } });
 $('files').onchange = () => {
   const n = $('files').files.length;
   $('drop-t').textContent = n ? pl(n, 'photos_chosen') : t('choose_photos');
@@ -952,6 +963,7 @@ $('btn-gen').onclick = generate;
 
 // Toucher une pièce de la tenue ouvre sa fiche ; le bouton la marque comme portée
 $('outfit').onclick = e => {
+  if (outPressFired) { outPressFired = false; return; }
   const sw = e.target.closest('button[data-swap]');
   if (sw) return openPicker(sw.dataset.swap);
   const m = e.target.closest('button[data-mark]');
@@ -985,6 +997,44 @@ $('pick-grid').onclick = e => {
   renderOutfit();
   toast(t('swapped'));
 };
+
+// Appui long sur une pièce de la tenue : Changer ou Marquer porté
+let outPressT = null, outPressFired = false;
+let actCat = null;
+function openAct(c){
+  const i = current && current.parts[c];
+  if (!i) return;
+  actCat = c;
+  $('act-t').textContent = i.name;
+  const done = !!current.marked[i.id];
+  $('act-opts').innerHTML = `<button class="sopt" data-aact="swap">${t('swap')}</button>` +
+    (done ? '' : `<button class="sopt" data-aact="mark">${t('mark_today')}</button>`);
+  $('sact').hidden = false;
+}
+function closeAct(){ $('sact').hidden = true; actCat = null; }
+$('act-x').onclick = closeAct;
+$('sact').onclick = e => {
+  if (e.target === $('sact')) return closeAct();
+  const b = e.target.closest('button[data-aact]');
+  if (!b || !current || !actCat) return;
+  const c = actCat;
+  const id = current.parts[c] && current.parts[c].id;
+  closeAct();
+  if (b.dataset.aact === 'swap') return openPicker(c);
+  if (b.dataset.aact === 'mark' && id) markItem(id);
+};
+$('outfit').addEventListener('pointerdown', e => {
+  outPressFired = false;
+  const f = e.target.closest('figure.bt');
+  if (!f || e.target.closest('button')) return;
+  const sw = f.querySelector('button[data-swap]');
+  if (!sw) return;
+  const c = sw.dataset.swap;
+  clearTimeout(outPressT);
+  outPressT = setTimeout(() => { outPressT = null; outPressFired = true; openAct(c); }, 500);
+});
+['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => $('outfit').addEventListener(ev, () => { clearTimeout(outPressT); outPressT = null; }));
+$('outfit').addEventListener('contextmenu', e => { if (e.target.closest('figure.bt')) e.preventDefault(); });
 
 function markItem(id){
   if (!current || current.marked[id]) return;
