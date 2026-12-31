@@ -974,8 +974,10 @@ $('outfit').onclick = e => {
 
 // Remplacer une pièce de la tenue par une pièce choisie
 let pickCat = null;
-function openPicker(cat){
+let pickTarget = null;
+function openPicker(cat, target){
   pickCat = cat;
+  pickTarget = target || {type:'outfit'};
   const list = items.filter(i => i.cat === cat && !i.lavage);
   $('pick-t').textContent = t('pick_title', {cat: t(ZONE_KEY[CAT_ZONE[cat]])});
   $('pick-grid').innerHTML = list.length
@@ -983,14 +985,23 @@ function openPicker(cat){
     : `<p class="none" style="grid-column:1/-1">${t('pick_none')}</p>`;
   $('spick').hidden = false;
 }
-function closePicker(){ $('spick').hidden = true; pickCat = null; }
+function closePicker(){ $('spick').hidden = true; pickCat = null; pickTarget = null; }
 $('pick-x').onclick = closePicker;
 $('spick').onclick = e => { if (e.target === $('spick')) closePicker(); };
 $('pick-grid').onclick = e => {
   const b = e.target.closest('button[data-pick]');
-  if (!b || !current || !pickCat) return;
+  if (!b || !pickCat || !pickTarget) return;
   const it = items.find(x => x.id === b.dataset.pick);
   if (!it) return;
+  if (pickTarget.type === 'journal') {
+    const h = hist.find(x => x.date === pickTarget.date);
+    if (h) { h.ids[pickCat] = it.id; store('tdj_hist', hist); }
+    closePicker();
+    renderHist();
+    toast(t('swapped'));
+    return;
+  }
+  if (!current) return;
   current.parts[pickCat] = it;
   current.key = Object.values(current.parts).map(i => i.id).sort().join('|');
   closePicker();
@@ -1107,7 +1118,7 @@ let histArmed = null;
 function renderHist(){
   $('histlist').innerHTML = hist.length
     ? hist.map(h => {
-        const th = ORDER.filter(c => h.ids[c]).map(c => { const i = items.find(x => x.id === h.ids[c]); return i ? `<figure class="hp" style="margin:0"><img src="${i.img}" alt=""><figcaption>${esc(i.name)}</figcaption></figure>` : `<figure class="hp" style="margin:0"><div class="ghost">${t('piece_gone')}</div></figure>`; }).join('');
+        const th = ORDER.filter(c => h.ids[c]).map(c => { const i = items.find(x => x.id === h.ids[c]); const body = i ? `<img src="${i.img}" alt=""><figcaption>${esc(i.name)}</figcaption>` : `<div class="ghost">${t('piece_gone')}</div>`; return `<figure class="hp jp" data-jdate="${h.date}" data-jc="${c}" style="margin:0">${body}<button class="btn small" style="width:100%;margin-top:var(--s1)" data-jswap="${c}" data-jdate="${h.date}">${t('swap')}</button></figure>`; }).join('');
         const sm = ORDER.filter(c => h.ids[c]).map(c => { const i = items.find(x => x.id === h.ids[c]); return i ? `<img src="${i.img}" alt="">` : ''; }).join('');
         const date = new Date(h.date).toLocaleString(loc(), {dateStyle:'medium', timeStyle:'short'});
         const occ = t(OCC_KEY[h.occ] || 'o_casual'), met = t(MET_KEY[normMet(h.met)]);
@@ -1116,7 +1127,21 @@ function renderHist(){
     : `<div class="empty"><p>${t('journal_empty')}</p></div>`;
   renderDups();
 }
+let jpT = null, jpFired = false;
+$('histlist').addEventListener('pointerdown', e => {
+  jpFired = false;
+  const f = e.target.closest('figure.jp');
+  if (!f || e.target.closest('button')) return;
+  const c = f.dataset.jc, date = f.dataset.jdate;
+  clearTimeout(jpT);
+  jpT = setTimeout(() => { jpT = null; jpFired = true; openPicker(c, {type:'journal', date}); }, 500);
+});
+['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => $('histlist').addEventListener(ev, () => { clearTimeout(jpT); jpT = null; }));
+$('histlist').addEventListener('contextmenu', e => { if (e.target.closest('figure.jp')) e.preventDefault(); });
 $('histlist').onclick = e => {
+  if (jpFired) { jpFired = false; return; }
+  const js = e.target.closest('button[data-jswap]');
+  if (js) return openPicker(js.dataset.jswap, {type:'journal', date: js.dataset.jdate});
   const o = e.target.closest('button[data-hopen]');
   if (o) {
     const d = o.parentElement.querySelector('.hdetail');
