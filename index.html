@@ -212,6 +212,22 @@ select{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
   .today-form .btn.primary{min-height:52px}
 }
 
+/* Tenue : mosaïque 1 + 4 */
+.bento{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);margin-top:var(--s4)}
+.bt{position:relative;margin:0;min-width:0;aspect-ratio:3/4;border-radius:var(--r-card);overflow:hidden;background:var(--line);border:1px solid var(--line);cursor:pointer}
+.bt.big{grid-column:1/-1;aspect-ratio:4/3}
+.bt img{width:100%;height:100%;object-fit:cover;display:block}
+.bt .tools{position:absolute;top:var(--s2);right:var(--s2);display:flex;gap:6px}
+.bt .tools button{min-height:32px;padding:0 var(--s2);border-radius:999px;border:0;background:rgba(255,255,255,.92);color:#2B1E14;font-size:12px;font-weight:600;cursor:pointer}
+.bt .tools button:disabled{opacity:.7;cursor:default}
+.bt .cap{position:absolute;left:0;right:0;bottom:0;padding:var(--s6) var(--s2) var(--s2);background:linear-gradient(transparent,rgba(0,0,0,.65));color:#fff;display:flex;flex-direction:column;gap:2px;font-size:12px}
+.bt .cap b{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bt .cap span{opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s2)}
+.pick{border:1px solid var(--line);border-radius:12px;background:var(--paper);padding:var(--s2);cursor:pointer;text-align:left;min-width:0;color:var(--ink)}
+.pick img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;display:block;background:var(--line)}
+.pick span{display:block;font-size:12px;margin-top:var(--s1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
 /* Notification */
 #toast{position:fixed;left:50%;bottom:var(--s6);transform:translateX(-50%) translateY(140px);background:var(--ink);color:var(--paper);padding:var(--s3) var(--s4);border-radius:12px;transition:transform .22s ease-out;font-size:14px;max-width:90%;z-index:20}
 #toast.on{transform:translateX(-50%) translateY(0)}
@@ -385,6 +401,17 @@ select{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
   </div>
 </div>
 
+<!-- Remplacer une pièce de la tenue -->
+<div class="scrim" id="spick" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pick-t">
+    <div class="sheet-h">
+      <h2 id="pick-t"></h2>
+      <button class="x" id="pick-x" data-i18n-aria="close" aria-label="Fermer">×</button>
+    </div>
+    <div class="pick-grid" id="pick-grid"></div>
+  </div>
+</div>
+
 <!-- Détail d'une pièce -->
 <div class="scrim" id="sdetail" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dt-name">
@@ -456,7 +483,7 @@ const DICT = {
     export_cancel:'Export annulé.', export_fail:'Export impossible ici.', backup_ready:'Sauvegarde prête.',
     imported_1:'{n} pièce importée', imported_n:'{n} pièces importées',
     memory_full:'La mémoire du navigateur est pleine. Retire quelques pièces.',
-    avatar_label:'Choisir mon icône', icon_updated:'Icône mise à jour.', have_day:'Bonne journée.'
+    avatar_label:'Choisir mon icône', icon_updated:'Icône mise à jour.', have_day:'Bonne journée.', swap:'Changer', pick_title:'Remplacer : {cat}', pick_none:'Aucune autre pièce dans cette catégorie.', swapped:'Pièce remplacée.'
   },
   en: {
     app:'Wardrobe', tab_today:'Today', tab_wardrobe:'Wardrobe', tab_plan:'Plan', tab_hist:'Journal',
@@ -504,7 +531,7 @@ const DICT = {
     export_cancel:'Export cancelled.', export_fail:'Export not possible here.', backup_ready:'Backup ready.',
     imported_1:'{n} piece imported', imported_n:'{n} pieces imported',
     memory_full:'Browser storage is full. Remove a few pieces.',
-    avatar_label:'Choose my icon', icon_updated:'Icon updated.', have_day:'Have a good day.'
+    avatar_label:'Choose my icon', icon_updated:'Icon updated.', have_day:'Have a good day.', swap:'Swap', pick_title:'Replace: {cat}', pick_none:'No other piece in this category.', swapped:'Piece swapped.'
   }
 };
 let LANG = load('tdj_lang', 'fr'); if (LANG !== 'en' && LANG !== 'fr') LANG = 'fr';
@@ -621,7 +648,7 @@ $('fab').onclick = openSheet;
 $('close').onclick = closeSheet;
 $('cancel').onclick = closeSheet;
 $('sheet').onclick = e => { if (e.target === $('sheet')) closeSheet(); };
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeSheet(); closeStyleMenu(); closeDetail(); closeSettings(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeSheet(); closeStyleMenu(); closeDetail(); closeSettings(); closePicker(); } });
 $('files').onchange = () => {
   const n = $('files').files.length;
   $('drop-t').textContent = n ? pl(n, 'photos_chosen') : t('choose_photos');
@@ -904,15 +931,16 @@ function renderOutfit(){
     return;
   }
   const p = current.parts;
-  const heroItem = p.veste || p.haut || p.bas || p.chaussures;
-  const rows = ORDER.filter(c => p[c]).map(c => {
+  const heroCat = ['veste','haut','bas','chaussures'].find(c => p[c]);
+  const tile = (c, big) => {
     const i = p[c];
     const done = !!current.marked[i.id];
-    return `<li data-id="${i.id}"><img src="${i.img}" alt=""><span class="nm">${esc(i.name)}</span><span class="wears">${porteTxt(i)}</span><button class="btn small mark${done ? ' on' : ''}" data-mark="${i.id}"${done ? ' disabled' : ''}>${done ? t('marked') : t('mark')}</button></li>`;
-  }).join('');
+    const markBtn = done ? `<button disabled>${t('marked')}</button>` : `<button data-mark="${i.id}">${t('mark')}</button>`;
+    return `<figure class="bt${big ? ' big' : ''}" data-id="${i.id}"><img src="${i.img}" alt="${esc(i.name)}"><div class="tools"><button data-swap="${c}">${t('swap')}</button>${markBtn}</div><figcaption class="cap"><b>${esc(i.name)}</b><span>${t(ZONE_KEY[zoneOf(i)])} · ${porteTxt(i)}</span></figcaption></figure>`;
+  };
+  const rest = ORDER.filter(c => p[c] && c !== heroCat);
   $('outfit').innerHTML = `
-    <div class="hero" data-id="${heroItem.id}"><img src="${heroItem.img}" alt="${esc(heroItem.name)}"></div>
-    <ul class="look-list">${rows}</ul>
+    <div class="bento">${tile(heroCat, true)}${rest.map(c => tile(c, false)).join('')}</div>
     <div class="stack">
       <button class="btn primary block" id="btn-wear">${t('wear')}</button>
       <button class="btn block" id="btn-other">${t('other')}</button>
@@ -924,10 +952,38 @@ $('btn-gen').onclick = generate;
 
 // Toucher une pièce de la tenue ouvre sa fiche ; le bouton la marque comme portée
 $('outfit').onclick = e => {
+  const sw = e.target.closest('button[data-swap]');
+  if (sw) return openPicker(sw.dataset.swap);
   const m = e.target.closest('button[data-mark]');
   if (m) return markItem(m.dataset.mark);
   const t2 = e.target.closest('[data-id]');
   if (t2) openDetail(t2.dataset.id);
+};
+
+// Remplacer une pièce de la tenue par une pièce choisie
+let pickCat = null;
+function openPicker(cat){
+  pickCat = cat;
+  const list = items.filter(i => i.cat === cat && !i.lavage);
+  $('pick-t').textContent = t('pick_title', {cat: t(ZONE_KEY[CAT_ZONE[cat]])});
+  $('pick-grid').innerHTML = list.length
+    ? list.map(i => `<button class="pick" data-pick="${i.id}"><img src="${i.img}" alt=""><span>${esc(i.name)}</span></button>`).join('')
+    : `<p class="none" style="grid-column:1/-1">${t('pick_none')}</p>`;
+  $('spick').hidden = false;
+}
+function closePicker(){ $('spick').hidden = true; pickCat = null; }
+$('pick-x').onclick = closePicker;
+$('spick').onclick = e => { if (e.target === $('spick')) closePicker(); };
+$('pick-grid').onclick = e => {
+  const b = e.target.closest('button[data-pick]');
+  if (!b || !current || !pickCat) return;
+  const it = items.find(x => x.id === b.dataset.pick);
+  if (!it) return;
+  current.parts[pickCat] = it;
+  current.key = Object.values(current.parts).map(i => i.id).sort().join('|');
+  closePicker();
+  renderOutfit();
+  toast(t('swapped'));
 };
 
 function markItem(id){
