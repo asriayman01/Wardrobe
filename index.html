@@ -1134,7 +1134,7 @@ const AV = $('avatar');
 function paintAvatar(){
   const src = load('tdj_avatar', null);
   AV.style.backgroundImage = src ? `url("${src}")` : '';
-  AV.querySelector('svg').hidden = !!src;
+  AV.querySelector('svg').style.display = src ? 'none' : '';
 }
 AV.onclick = () => $('avfile').click();
 $('avfile').onchange = async () => {
