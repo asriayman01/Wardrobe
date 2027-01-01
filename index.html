@@ -456,7 +456,7 @@ const store = (k, v) => {
 const DICT = {
   fr: {
     app:'Wardrobe', tab_today:"Aujourd'hui", tab_wardrobe:'Penderie', tab_plan:'Planifier', tab_hist:'Journal',
-    close:'Fermer', wear_count:'Nombre de ports', wash_after:'Rappel de lavage', wash_none:'Désactivé', wash_val:'Tous les {n} ports', wash_notif_body:'{name} : à laver, porté {n} fois depuis le dernier lavage.', wash_notif_title:'Wardrobe — lavage', save:'Enregistrer', cancel:'Annuler', add:'Ajouter', adding:'Ajout…', delete:'Supprimer', confirm:'Confirmer', remove:'Retirer',
+    close:'Fermer', wear_done:'Porté aujourd\'hui ✓', wear_count:'Nombre de ports', wash_after:'Rappel de lavage', wash_none:'Désactivé', wash_val:'Tous les {n} ports', wash_notif_body:'{name} : à laver, porté {n} fois depuis le dernier lavage.', wash_notif_title:'Wardrobe — lavage', save:'Enregistrer', cancel:'Annuler', add:'Ajouter', adding:'Ajout…', delete:'Supprimer', confirm:'Confirmer', remove:'Retirer',
     settings:'Paramètres', language:'Langue', backup:'Sauvegarde',
     backup_text:"Exporte tes pièces avec leurs photos, tes tenues et ton planning. Importe ce fichier sur un autre appareil.",
     export:'Exporter', import:'Importer',
@@ -504,7 +504,7 @@ const DICT = {
   },
   en: {
     app:'Wardrobe', tab_today:'Today', tab_wardrobe:'Wardrobe', tab_plan:'Plan', tab_hist:'Journal',
-    close:'Close', wear_count:'Times worn', wash_after:'Wash reminder', wash_none:'Off', wash_val:'Every {n} wears', wash_notif_body:'{name}: time to wash, worn {n} times since last wash.', wash_notif_title:'Wardrobe — laundry', save:'Save', cancel:'Cancel', add:'Add', adding:'Adding…', delete:'Delete', confirm:'Confirm', remove:'Remove',
+    close:'Close', wear_done:'Worn today ✓', wear_count:'Times worn', wash_after:'Wash reminder', wash_none:'Off', wash_val:'Every {n} wears', wash_notif_body:'{name}: time to wash, worn {n} times since last wash.', wash_notif_title:'Wardrobe — laundry', save:'Save', cancel:'Cancel', add:'Add', adding:'Adding…', delete:'Delete', confirm:'Confirm', remove:'Remove',
     settings:'Settings', language:'Language', backup:'Backup',
     backup_text:'Export your pieces with their photos, your outfits and your plan. Import this file on another device.',
     export:'Export', import:'Import',
@@ -999,7 +999,7 @@ function renderOutfit(){
   $('outfit').innerHTML = `
     <div class="bento">${tile(heroCat, true)}${rest.map(c => tile(c, false)).join('')}</div>
     <div class="stack">
-      <button class="btn primary block" id="btn-wear">${t('wear')}</button>
+      <button class="btn primary block" id="btn-wear"${current.worn ? ' disabled' : ''}>${current.worn ? t('wear_done') : t('wear')}</button>
       <button class="btn block" id="btn-other">${t('other')}</button>
     </div>`;
   $('btn-wear').onclick = wear;
@@ -1097,6 +1097,7 @@ function markItem(id){
   it.porte = (it.porte || 0) + 1;
   current.marked[id] = true;
   store('tdj_items', items);
+  renderCloset();
   renderOutfit();
   toast(t('noted', {name: it.name}));
 }
@@ -1118,6 +1119,7 @@ function wear(){
   });
   current.worn = true;
   store('tdj_items', items);
+  renderCloset();
   hist.unshift({date: new Date().toISOString(), occ: current.occ, met: current.met, ids: ids()});
   hist = hist.slice(0, 200);
   store('tdj_hist', hist);
