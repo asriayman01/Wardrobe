@@ -1204,13 +1204,26 @@ $('histlist').onclick = e => {
 $('btn-export').onclick = async () => {
   const data = {app: 'tenue-du-jour', version: 2, exported: new Date().toISOString(), items, hist, plan};
   const filename = 'tenue-du-jour-' + ymd(new Date()) + '.json';
-  const dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null;
-  if (!dl) return banner(t('export_na'));
+  const json = JSON.stringify(data);
+  const dl = window.claude && window.claude.use ? await window.claude.use('downloads').catch(() => null) : null;
+  if (dl) {
+    try {
+      await dl.save({filename, data: json});
+      return toast(t('backup_ready'));
+    } catch (e) {
+      return toast(e && e.code === 'declined' ? t('export_cancel') : t('export_fail'));
+    }
+  }
+  // Sur le téléphone (PWA ou page web) : téléchargement direct dans Téléchargements
   try {
-    await dl.save({filename, data: JSON.stringify(data)});
+    const url = URL.createObjectURL(new Blob([json], {type: 'application/json'}));
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
     toast(t('backup_ready'));
   } catch (e) {
-    toast(e && e.code === 'declined' ? t('export_cancel') : t('export_fail'));
+    toast(t('export_fail'));
   }
 };
 $('btn-import').onclick = () => $('impfile').click();
