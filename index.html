@@ -456,7 +456,7 @@ const store = (k, v) => {
 const DICT = {
   fr: {
     app:'Wardrobe', tab_today:"Aujourd'hui", tab_wardrobe:'Penderie', tab_plan:'Planifier', tab_hist:'Journal',
-    close:'Fermer', wear_count:'Nombre de ports', save:'Enregistrer', cancel:'Annuler', add:'Ajouter', adding:'Ajout…', delete:'Supprimer', confirm:'Confirmer', remove:'Retirer',
+    close:'Fermer', wear_count:'Nombre de ports', wash_after:'Laver après combien de ports ? (vide = désactivé)', wash_notif_body:'{name} : à laver, porté {n} fois depuis le dernier lavage.', wash_notif_title:'Wardrobe — lavage', save:'Enregistrer', cancel:'Annuler', add:'Ajouter', adding:'Ajout…', delete:'Supprimer', confirm:'Confirmer', remove:'Retirer',
     settings:'Paramètres', language:'Langue', backup:'Sauvegarde',
     backup_text:"Exporte tes pièces avec leurs photos, tes tenues et ton planning. Importe ce fichier sur un autre appareil.",
     export:'Exporter', import:'Importer',
@@ -504,7 +504,7 @@ const DICT = {
   },
   en: {
     app:'Wardrobe', tab_today:'Today', tab_wardrobe:'Wardrobe', tab_plan:'Plan', tab_hist:'Journal',
-    close:'Close', wear_count:'Times worn', save:'Save', cancel:'Cancel', add:'Add', adding:'Adding…', delete:'Delete', confirm:'Confirm', remove:'Remove',
+    close:'Close', wear_count:'Times worn', wash_after:'Wash after how many wears? (empty = off)', wash_notif_body:'{name}: time to wash, worn {n} times since last wash.', wash_notif_title:'Wardrobe — laundry', save:'Save', cancel:'Cancel', add:'Add', adding:'Adding…', delete:'Delete', confirm:'Confirm', remove:'Remove',
     settings:'Settings', language:'Language', backup:'Backup',
     backup_text:'Export your pieces with their photos, your outfits and your plan. Import this file on another device.',
     export:'Export', import:'Import',
@@ -768,6 +768,8 @@ function openStyleMenu(id){
   $('actionopts').innerHTML = `
     <p class="zlabel" style="margin-bottom:var(--s2)">${t('wear_count')}</p>
     <div class="wcount"><button class="sopt" data-act="dec" aria-label="−1">−</button><span id="wc-val">${porteTxt(it)}</span><button class="sopt" data-act="inc" aria-label="+1">+</button></div>
+    <p class="zlabel" style="margin-bottom:var(--s2)">${t('wash_after')}</p>
+    <div class="rename"><input type="number" min="1" inputmode="numeric" id="wash-in" value="${it.seuil || ''}"><button class="btn primary" data-act="seuil">${t('save')}</button></div>
     <div class="rename"><input type="text" id="rename-in" value="${esc(it.name)}" aria-label="${esc(t('piece_name'))}"><button class="btn primary" data-act="rename">${t('save')}</button></div>
     <button class="sopt" data-act="wear">${t('mark_today')}</button>
     <button class="sopt" data-act="wash">${it.lavage ? t('wash_out') : t('wash_in')}</button>
@@ -790,6 +792,16 @@ $('smenu').onclick = e => {
     store('tdj_items', items); renderCloset(); toast(t('name_saved'));
     return closeStyleMenu();
   }
+  if (a.dataset.act === 'seuil') {
+    const n = parseInt($('wash-in').value, 10);
+    if (n > 0) {
+      it.seuil = n;
+      if (it.washAt === undefined) it.washAt = it.porte || 0;
+      if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+    } else delete it.seuil;
+    store('tdj_items', items); renderCloset(); toast(t('name_saved'));
+    return closeStyleMenu();
+  }
   if (a.dataset.act === 'inc' || a.dataset.act === 'dec') {
     it.porte = Math.max(0, (it.porte || 0) + (a.dataset.act === 'inc' ? 1 : -1));
     store('tdj_items', items); renderCloset(); renderOutfit();
@@ -806,6 +818,8 @@ $('smenu').onclick = e => {
   }
   if (a.dataset.act === 'wash') {
     it.lavage = !it.lavage;
+    it.washAt = it.porte || 0;
+    delete it.notified;
     store('tdj_items', items); renderCloset();
     toast(it.lavage ? t('wash_on') : t('wash_off'));
     return closeStyleMenu();
@@ -833,7 +847,22 @@ $('met-sel').onchange = () => {
 };
 
 /* ---------- Penderie ---------- */
+// Rappel de lavage : une fois le seuil atteint, une seule notification par palier
+function washDue(it){ return !it.lavage && it.seuil > 0 && ((it.porte || 0) - (it.washAt || 0)) >= it.seuil; }
+function checkWash(){
+  items.forEach(it => {
+    if (!washDue(it) || it.notified === it.porte) return;
+    it.notified = it.porte;
+    store('tdj_items', items);
+    const body = t('wash_notif_body', {name: it.name, n: it.porte - (it.washAt || 0)});
+    toast(body);
+    if ('Notification' in window && Notification.permission === 'granted' && navigator.serviceWorker) {
+      navigator.serviceWorker.ready.then(r => r.showNotification(t('wash_notif_title'), {body, tag: 'wash-' + it.id, icon: 'icon-192.png', badge: 'icon-192.png'})).catch(() => {});
+    }
+  });
+}
 function renderCloset(){
+  checkWash();
   const present = ZONE_ORDER.filter(z => items.some(i => zoneOf(i) === z));
   if (filter !== 'all' && !present.includes(filter)) filter = 'all';
   $('stats').textContent = items.length ? pl(items.length, 'piece') : '';
