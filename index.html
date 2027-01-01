@@ -246,7 +246,7 @@ select{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
   <nav class="tabs" aria-label="Sections">
     <button class="on" data-view="today" data-i18n="tab_today">Aujourd'hui</button>
     <button data-view="wardrobe" data-i18n="tab_wardrobe">Penderie</button>
-    <button data-view="plan" data-i18n="tab_plan">Planifier</button>
+    <button data-view="plan" data-i18n="tab_plan">Lavage</button>
     <button data-view="hist" data-i18n="tab_hist">Journal</button>
   </nav>
 </header>
@@ -288,9 +288,9 @@ select{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 
   <!-- Planifier -->
   <section id="s-plan" hidden>
-    <h2 style="margin-bottom:var(--s2)" data-i18n="plan_title">Les 7 prochains jours</h2>
-    <p class="eyebrow" style="margin-bottom:var(--s3)" data-i18n="plan_sub">Compose une tenue dans Aujourd'hui, puis planifie-la ici.</p>
-    <div id="plan-list"></div>
+    <h2 style="margin-bottom:var(--s2)" data-i18n="wash_title">À laver</h2>
+    <p class="eyebrow" style="margin-bottom:var(--s3)" data-i18n="wash_sub">Les pièces au lavage ou arrivées à leur seuil de ports.</p>
+    <div id="wash-list"></div>
   </section>
 
   <!-- Journal -->
@@ -455,7 +455,7 @@ const store = (k, v) => {
 /* ---------- Traductions ---------- */
 const DICT = {
   fr: {
-    app:'Wardrobe', tab_today:"Aujourd'hui", tab_wardrobe:'Penderie', tab_plan:'Planifier', tab_hist:'Journal',
+    app:'Wardrobe', tab_today:"Aujourd'hui", tab_wardrobe:'Penderie', tab_plan:'Lavage', tab_hist:'Journal',
     close:'Fermer', wear_done:'Porté aujourd\'hui ✓', wear_count:'Nombre de ports', wash_after:'Rappel de lavage', wash_none:'Désactivé', wash_val:'Tous les {n} ports', wash_notif_body:'{name} : à laver, porté {n} fois depuis le dernier lavage.', wash_notif_title:'Wardrobe — lavage', save:'Enregistrer', cancel:'Annuler', add:'Ajouter', adding:'Ajout…', delete:'Supprimer', confirm:'Confirmer', remove:'Retirer',
     settings:'Paramètres', language:'Langue', backup:'Sauvegarde',
     backup_text:"Exporte tes pièces avec leurs photos, tes tenues et ton planning. Importe ce fichier sur un autre appareil.",
@@ -487,6 +487,7 @@ const DICT = {
     worn_1:'porté 1 fois', worn_n:'porté {n} fois',
     d_worn:'Portée', d_time_1:'fois', d_time_n:'fois', d_style:'Nature', d_body:'Partie du corps', d_weather:'Temps', d_state:'État',
     d_laundry:'Au lavage, exclue des tenues', wash_tag:'Au lavage',
+    wash_title:'À laver', wash_sub:'Les pièces au lavage ou arrivées à leur seuil de ports.', wash_empty:'Rien à laver pour le moment.', wash_in_state:'Au lavage', wash_due_state:'À mettre au lavage', wash_since:'{n} ports depuis le dernier lavage', wash_back:'Rentrée du lavage',
     plan_title:'Les 7 prochains jours', plan_sub:"Compose une tenue dans Aujourd'hui, puis planifie-la ici.",
     today_w:'Aujourd’hui', tomorrow:'Demain', nothing:'Rien de prévu', removed_pieces:'Pièces retirées',
     compose_first:'Compose d’abord une tenue dans Aujourd’hui.', planned_toast:'Tenue planifiée.',
@@ -503,7 +504,7 @@ const DICT = {
     avatar_label:'Choisir mon icône', icon_updated:'Icône mise à jour.', have_day:'Bonne journée.', swap:'Changer', pick_title:'Remplacer : {cat}', pick_none:'Aucune autre pièce dans cette catégorie.', swapped:'Pièce remplacée.'
   },
   en: {
-    app:'Wardrobe', tab_today:'Today', tab_wardrobe:'Wardrobe', tab_plan:'Plan', tab_hist:'Journal',
+    app:'Wardrobe', tab_today:'Today', tab_wardrobe:'Wardrobe', tab_plan:'Laundry', tab_hist:'Journal',
     close:'Close', wear_done:'Worn today ✓', wear_count:'Times worn', wash_after:'Wash reminder', wash_none:'Off', wash_val:'Every {n} wears', wash_notif_body:'{name}: time to wash, worn {n} times since last wash.', wash_notif_title:'Wardrobe — laundry', save:'Save', cancel:'Cancel', add:'Add', adding:'Adding…', delete:'Delete', confirm:'Confirm', remove:'Remove',
     settings:'Settings', language:'Language', backup:'Backup',
     backup_text:'Export your pieces with their photos, your outfits and your plan. Import this file on another device.',
@@ -535,6 +536,7 @@ const DICT = {
     worn_1:'worn once', worn_n:'worn {n} times',
     d_worn:'Worn', d_time_1:'time', d_time_n:'times', d_style:'Style', d_body:'Body part', d_weather:'Weather', d_state:'Status',
     d_laundry:'In laundry, excluded from outfits', wash_tag:'In laundry',
+    wash_title:'Laundry', wash_sub:'Pieces in the wash or at their wear limit.', wash_empty:'Nothing to wash right now.', wash_in_state:'In the wash', wash_due_state:'Time to wash', wash_since:'{n} wears since last wash', wash_back:'Back from the wash',
     plan_title:'The next 7 days', plan_sub:'Compose an outfit in Today, then plan it here.',
     today_w:'Today', tomorrow:'Tomorrow', nothing:'Nothing planned', removed_pieces:'Pieces removed',
     compose_first:'Compose an outfit in Today first.', planned_toast:'Outfit planned.',
@@ -622,7 +624,7 @@ function applyLang(){
   const cur = met.value || 'froid';
   met.innerHTML = ['tres_froid','froid','chaud'].map(v => `<option value="${v}">${t(MET_KEY[v])}</option>`).join('');
   met.value = cur;
-  renderOutfit(); renderCloset(); renderPlan(); renderHist();
+  renderOutfit(); renderCloset(); renderWash(); renderHist();
   DDS.forEach(f => f());
 }
 function setLang(l){
@@ -638,7 +640,7 @@ function show(v){
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.view === v));
   $('fab').hidden = v !== 'wardrobe';
   if (v === 'wardrobe') renderCloset();
-  if (v === 'plan') renderPlan();
+  if (v === 'plan') renderWash();
   if (v === 'hist') renderHist();
 }
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => show(b.dataset.view));
@@ -1128,34 +1130,28 @@ function wear(){
 }
 
 /* ---------- Planifier ---------- */
-function renderPlan(){
-  const rows = [];
-  for (let k = 0; k < 7; k++) {
-    const d = new Date(); d.setDate(d.getDate() + k);
-    const key = ymd(d);
-    const label = k === 0 ? t('today_w') : k === 1 ? t('tomorrow') : cap(d.toLocaleDateString(loc(), {weekday:'long'}));
-    const date = d.toLocaleDateString(loc(), {day:'numeric', month:'short'});
-    const pl2 = plan[key];
-    const imgs = pl2 ? Object.values(pl2.ids).map(id => items.find(x => x.id === id)).filter(Boolean).map(i => `<img src="${i.img}" alt="">`).join('') : '';
-    const body = pl2
-      ? `<div class="planned">${imgs || `<span class="none">${t('removed_pieces')}</span>`}</div><button class="btn small" data-unplan="${key}">${t('remove')}</button>`
-      : `<span class="none">${t('nothing')}</span><button class="btn small" data-plan="${key}">${t('plan')}</button>`;
-    rows.push(`<div class="day"><div class="dl"><b>${label}</b>${date}</div><div class="planned">${body}</div></div>`);
-  }
-  $('plan-list').innerHTML = rows.join('');
+function renderWash(){
+  const list = items.filter(i => i.lavage || washDue(i)).sort((x, y) => (y.lavage ? 1 : 0) - (x.lavage ? 1 : 0));
+  $('wash-list').innerHTML = list.length
+    ? list.map(i => {
+        const since = (i.porte || 0) - (i.washAt || 0);
+        const due = washDue(i);
+        const state = i.lavage ? t('wash_in_state') : t('wash_due_state');
+        return `<div class="day"><div class="dl"><b>${esc(i.name)}</b>${state}</div><div class="planned"><img src="${i.img}" alt=""><span class="none">${t('wash_since', {n: since})}</span><button class="btn small" data-wtoggle="${i.id}">${i.lavage ? t('wash_back') : t('wash_in')}</button></div></div>`;
+      }).join('')
+    : `<p class="none">${t('wash_empty')}</p>`;
 }
-$('plan-list').onclick = e => {
-  const p = e.target.closest('button[data-plan]');
-  const u = e.target.closest('button[data-unplan]');
-  if (p) {
-    if (!current) return toast(t('compose_first'));
-    plan[p.dataset.plan] = {ids: ids()};
-    store('tdj_plan', plan); renderPlan(); toast(t('planned_toast'));
-  }
-  if (u) {
-    delete plan[u.dataset.unplan];
-    store('tdj_plan', plan); renderPlan();
-  }
+$('wash-list').onclick = e => {
+  const b = e.target.closest('button[data-wtoggle]');
+  if (!b) return;
+  const it = items.find(x => x.id === b.dataset.wtoggle);
+  if (!it) return;
+  it.lavage = !it.lavage;
+  it.washAt = it.porte || 0;
+  delete it.notified;
+  store('tdj_items', items);
+  renderCloset(); renderWash(); renderOutfit();
+  toast(it.lavage ? t('wash_on') : t('wash_off'));
 };
 
 /* ---------- Journal ---------- */
