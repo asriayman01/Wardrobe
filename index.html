@@ -174,6 +174,9 @@ select{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .sheet .intro{color:var(--ink2);font-size:14px;margin-bottom:var(--s6)}
 .x{width:36px;height:36px;border-radius:50%;border:0;background:var(--line);cursor:pointer;font-size:18px;line-height:1}
 .rename{display:flex;gap:var(--s2);margin-bottom:var(--s3)}
+.wcount{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);margin-bottom:var(--s3)}
+.wcount .sopt{width:auto;min-width:64px;text-align:center;margin:0;font-size:22px;font-weight:600}
+.wcount span{font-weight:600;font-size:16px}
 .rename input{flex:1;min-width:0}
 .rename .btn{min-height:44px}
 .menu-sep{height:1px;background:var(--line);margin:var(--s6) 0 var(--s2)}
@@ -453,7 +456,7 @@ const store = (k, v) => {
 const DICT = {
   fr: {
     app:'Wardrobe', tab_today:"Aujourd'hui", tab_wardrobe:'Penderie', tab_plan:'Planifier', tab_hist:'Journal',
-    close:'Fermer', save:'Enregistrer', cancel:'Annuler', add:'Ajouter', adding:'Ajout…', delete:'Supprimer', confirm:'Confirmer', remove:'Retirer',
+    close:'Fermer', wear_count:'Nombre de ports', save:'Enregistrer', cancel:'Annuler', add:'Ajouter', adding:'Ajout…', delete:'Supprimer', confirm:'Confirmer', remove:'Retirer',
     settings:'Paramètres', language:'Langue', backup:'Sauvegarde',
     backup_text:"Exporte tes pièces avec leurs photos, tes tenues et ton planning. Importe ce fichier sur un autre appareil.",
     export:'Exporter', import:'Importer',
@@ -501,7 +504,7 @@ const DICT = {
   },
   en: {
     app:'Wardrobe', tab_today:'Today', tab_wardrobe:'Wardrobe', tab_plan:'Plan', tab_hist:'Journal',
-    close:'Close', save:'Save', cancel:'Cancel', add:'Add', adding:'Adding…', delete:'Delete', confirm:'Confirm', remove:'Remove',
+    close:'Close', wear_count:'Times worn', save:'Save', cancel:'Cancel', add:'Add', adding:'Adding…', delete:'Delete', confirm:'Confirm', remove:'Remove',
     settings:'Settings', language:'Language', backup:'Backup',
     backup_text:'Export your pieces with their photos, your outfits and your plan. Import this file on another device.',
     export:'Export', import:'Import',
@@ -763,6 +766,8 @@ function openStyleMenu(id){
   $('st-sel').innerHTML = STYLES.map(s => `<option value="${s}"${s === it.style ? ' selected' : ''}>${t(STYLE_KEY[s])}</option>`).join('');
   $('met-sel').value = normMet(it.meteo);
   $('actionopts').innerHTML = `
+    <p class="zlabel" style="margin-bottom:var(--s2)">${t('wear_count')}</p>
+    <div class="wcount"><button class="sopt" data-act="dec" aria-label="−1">−</button><span id="wc-val">${porteTxt(it)}</span><button class="sopt" data-act="inc" aria-label="+1">+</button></div>
     <div class="rename"><input type="text" id="rename-in" value="${esc(it.name)}" aria-label="${esc(t('piece_name'))}"><button class="btn primary" data-act="rename">${t('save')}</button></div>
     <button class="sopt" data-act="wear">${t('mark_today')}</button>
     <button class="sopt" data-act="wash">${it.lavage ? t('wash_out') : t('wash_in')}</button>
@@ -784,6 +789,12 @@ $('smenu').onclick = e => {
     it.name = v;
     store('tdj_items', items); renderCloset(); toast(t('name_saved'));
     return closeStyleMenu();
+  }
+  if (a.dataset.act === 'inc' || a.dataset.act === 'dec') {
+    it.porte = Math.max(0, (it.porte || 0) + (a.dataset.act === 'inc' ? 1 : -1));
+    store('tdj_items', items); renderCloset(); renderOutfit();
+    $('wc-val').textContent = porteTxt(it);
+    return;
   }
   if (a.dataset.act === 'wear') {
     if (current && current.marked[it.id]) { toast(t('already')); return closeStyleMenu(); }
@@ -971,8 +982,6 @@ $('outfit').onclick = e => {
   if (sw) return openPicker(sw.dataset.swap);
   const m = e.target.closest('button[data-mark]');
   if (m) return markItem(m.dataset.mark);
-  const t2 = e.target.closest('[data-id]');
-  if (t2) openDetail(t2.dataset.id);
 };
 
 // Remplacer une pièce de la tenue par une pièce choisie
@@ -1041,11 +1050,10 @@ $('outfit').addEventListener('pointerdown', e => {
   outPressFired = false;
   const f = e.target.closest('figure.bt');
   if (!f || e.target.closest('button')) return;
-  const sw = f.querySelector('button[data-swap]');
-  if (!sw) return;
-  const c = sw.dataset.swap;
+  const id = f.dataset.id;
+  if (!id) return;
   clearTimeout(outPressT);
-  outPressT = setTimeout(() => { outPressT = null; outPressFired = true; openAct(c); }, 500);
+  outPressT = setTimeout(() => { outPressT = null; outPressFired = true; openStyleMenu(id); }, 500);
 });
 ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => $('outfit').addEventListener(ev, () => { clearTimeout(outPressT); outPressT = null; }));
 $('outfit').addEventListener('contextmenu', e => { if (e.target.closest('figure.bt')) e.preventDefault(); });
